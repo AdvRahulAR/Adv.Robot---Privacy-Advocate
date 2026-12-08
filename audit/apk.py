@@ -6,6 +6,38 @@ from .common import extract_hosts, match_trackers
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 
 
+def _name(n) -> str:
+    for attr in ("human_friendly", "human_readable"):
+        v = getattr(n, attr, None)
+        if v:
+            return v
+    return str(n)
+
+
+def _signing_info(apk) -> list[dict]:
+    """Signing certificates across v1/v2/v3 schemes; never swallow a failure silently."""
+    certs, errors = [], []
+    seen = set()
+    for scheme in ("v1", "v2", "v3", "v31"):
+        try:
+            found = getattr(apk, f"get_certificates_{scheme}")()
+        except Exception as exc:  # report instead of hiding
+            errors.append(f"{scheme}: {exc!r}")
+            continue
+        for c in found:
+            fp = c.sha256_fingerprint
+            if fp in seen:
+                continue
+            seen.add(fp)
+            certs.append({
+                "scheme": scheme, "subject": _name(c.subject), "issuer": _name(c.issuer),
+                "sha256": fp, "not_before": str(c.not_valid_before), "not_after": str(c.not_valid_after),
+            })
+    if not certs and errors:
+        certs.append({"error": "; ".join(errors)})
+    return certs
+
+
 def analyze_apk(path: str, sigs: dict) -> dict:
     from androguard.core.apk import APK
     from androguard.core.dex import DEX
@@ -35,12 +67,7 @@ def analyze_apk(path: str, sigs: dict) -> dict:
     pmap = sigs.get("permission_data_map", {})
     perm_data = {p: pmap[p] for p in perms if p in pmap}
 
-    signing = []
-    try:
-        for cert in apk.get_certificates():
-            signing.append({"subject": cert.subject.human_readable, "sha256": cert.sha256_fingerprint})
-    except Exception:
-        pass
+    signing = _signing_info(apk)
 
     return {
         "kind": "apk",

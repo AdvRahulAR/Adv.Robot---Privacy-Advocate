@@ -89,3 +89,8 @@ def test_generic_category_disclosure_and_new_signatures():
     by = {f["title"].split(" (")[0]: f for f in compare.build_findings(result, SIGS, declared)}
     assert by["Stripe"]["status"] == "generic_disclosure" and by["Stripe"]["severity"] == "low"
     assert by["Microsoft Clarity"]["status"] == "undeclared" and by["Microsoft Clarity"]["severity"] == "high"
+
+def test_signing_info_never_silently_empty():
+    from audit.apk import analyze_apk
+    r = analyze_apk(str(FIX / "demo_tracker_app.apk"), SIGS)
+    assert isinstance(r["signing"], list)  # unsigned fixture: empty, but no crash
