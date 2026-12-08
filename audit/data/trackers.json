@@ -1,37 +1,719 @@
 {
-  "_note": "Seed signatures for common third-party tracking/analytics/ad SDKs. Extend freely. code_prefixes are matched against dex class names (dotted) and PE/ELF strings; domains against any host found in the binary or in captured traffic. Presence in code is evidence of capability, not proof of transmission.",
+  "_note": "Seed signatures for common third-party tracking/analytics/ad SDKs. Extend freely. code_prefixes are matched against dex class names (dotted) and PE/ELF strings; domains against any host found in the binary or in captured traffic. Presence in code is evidence of capability, not proof of transmission. Categories 'payments' and 'authentication / identity' are vendor functions that policies often disclose only generically; use generically_disclosed_categories in the declaration to record that.",
   "trackers": [
-    {"name": "Google Analytics / Firebase Analytics", "category": "analytics", "code_prefixes": ["com.google.firebase.analytics", "com.google.android.gms.measurement", "com.google.android.gms.analytics"], "domains": ["app-measurement.com", "google-analytics.com", "analytics.google.com", "firebaselogging.googleapis.com"], "data": ["device identifiers", "app usage events", "approximate location"]},
-    {"name": "Google AdMob / Ads", "category": "advertising", "code_prefixes": ["com.google.android.gms.ads", "com.google.ads"], "domains": ["googleads.g.doubleclick.net", "doubleclick.net", "googlesyndication.com", "pagead2.googlesyndication.com"], "data": ["advertising ID", "device identifiers", "ad interactions"]},
-    {"name": "Firebase Crashlytics", "category": "crash reporting", "code_prefixes": ["com.google.firebase.crashlytics", "com.crashlytics"], "domains": ["crashlytics.com", "firebasecrashlytics.googleapis.com"], "data": ["device model", "OS version", "crash traces"]},
-    {"name": "Facebook / Meta SDK", "category": "advertising", "code_prefixes": ["com.facebook.appevents", "com.facebook.ads", "com.facebook.FacebookSdk", "com.facebook.internal.logging", "com.facebook.sdk"], "domains": ["graph.facebook.com", "connect.facebook.net", "facebook.com/tr"], "data": ["advertising ID", "app events", "device identifiers"]},
-    {"name": "AppsFlyer", "category": "attribution", "code_prefixes": ["com.appsflyer"], "domains": ["appsflyer.com", "appsflyersdk.com", "onelink.me"], "data": ["advertising ID", "install attribution", "device identifiers"]},
-    {"name": "Adjust", "category": "attribution", "code_prefixes": ["com.adjust.sdk"], "domains": ["adjust.com", "adjust.io", "adj.st"], "data": ["advertising ID", "install attribution"]},
-    {"name": "Branch", "category": "attribution", "code_prefixes": ["io.branch"], "domains": ["branch.io", "app.link", "bnc.lt"], "data": ["device identifiers", "deep link attribution"]},
-    {"name": "Singular", "category": "attribution", "code_prefixes": ["com.singular.sdk"], "domains": ["singular.net"], "data": ["advertising ID", "install attribution"]},
-    {"name": "Kochava", "category": "attribution", "code_prefixes": ["com.kochava"], "domains": ["kochava.com"], "data": ["advertising ID", "device identifiers"]},
-    {"name": "Mixpanel", "category": "analytics", "code_prefixes": ["com.mixpanel"], "domains": ["mixpanel.com"], "data": ["app usage events", "user profile properties"]},
-    {"name": "Amplitude", "category": "analytics", "code_prefixes": ["com.amplitude"], "domains": ["amplitude.com", "api2.amplitude.com"], "data": ["app usage events", "device identifiers"]},
-    {"name": "Segment", "category": "analytics", "code_prefixes": ["com.segment.analytics"], "domains": ["segment.io", "segment.com"], "data": ["app usage events", "user traits"]},
-    {"name": "CleverTap", "category": "analytics", "code_prefixes": ["com.clevertap"], "domains": ["clevertap-prod.com", "wzrkt.com"], "data": ["app usage events", "push tokens"]},
-    {"name": "MoEngage", "category": "analytics", "code_prefixes": ["com.moengage"], "domains": ["moengage.com"], "data": ["app usage events", "push tokens"]},
-    {"name": "WebEngage", "category": "analytics", "code_prefixes": ["com.webengage"], "domains": ["webengage.com", "webengage.co"], "data": ["app usage events", "push tokens"]},
-    {"name": "Braze", "category": "analytics", "code_prefixes": ["com.braze", "com.appboy"], "domains": ["braze.com", "appboy.com"], "data": ["app usage events", "push tokens"]},
-    {"name": "OneSignal", "category": "push / engagement", "code_prefixes": ["com.onesignal"], "domains": ["onesignal.com"], "data": ["push tokens", "device identifiers"]},
-    {"name": "Flurry", "category": "analytics", "code_prefixes": ["com.flurry"], "domains": ["flurry.com"], "data": ["app usage events", "device identifiers"]},
-    {"name": "Microsoft App Center / Clarity", "category": "analytics", "code_prefixes": ["com.microsoft.appcenter", "com.microsoft.clarity"], "domains": ["appcenter.ms", "clarity.ms"], "data": ["app usage events", "session recordings (Clarity)"]},
-    {"name": "Sentry", "category": "crash reporting", "code_prefixes": ["io.sentry"], "domains": ["sentry.io"], "data": ["device model", "crash traces"]},
-    {"name": "Hotjar / UXCam / FullStory (session replay)", "category": "session replay", "code_prefixes": ["com.uxcam", "com.fullstory", "com.hotjar", "com.smartlook"], "domains": ["uxcam.com", "fullstory.com", "hotjar.com", "smartlook.com"], "data": ["screen recordings", "touch events"]},
-    {"name": "AppLovin / MAX", "category": "advertising", "code_prefixes": ["com.applovin"], "domains": ["applovin.com", "applvn.com"], "data": ["advertising ID", "device identifiers", "ad interactions"]},
-    {"name": "Unity Ads", "category": "advertising", "code_prefixes": ["com.unity3d.ads", "com.unity3d.services"], "domains": ["unity3d.com", "unityads.unity3d.com"], "data": ["advertising ID", "device identifiers"]},
-    {"name": "ironSource", "category": "advertising", "code_prefixes": ["com.ironsource"], "domains": ["ironsrc.com", "supersonicads.com"], "data": ["advertising ID", "device identifiers"]},
-    {"name": "InMobi", "category": "advertising", "code_prefixes": ["com.inmobi"], "domains": ["inmobi.com"], "data": ["advertising ID", "location", "device identifiers"]},
-    {"name": "Vungle / Liftoff", "category": "advertising", "code_prefixes": ["com.vungle"], "domains": ["vungle.com"], "data": ["advertising ID", "device identifiers"]},
-    {"name": "TikTok SDK", "category": "advertising", "code_prefixes": ["com.bytedance", "com.tiktok"], "domains": ["tiktok.com", "byteoversea.com", "musical.ly"], "data": ["advertising ID", "app events"]},
-    {"name": "Yandex Metrica / AppMetrica", "category": "analytics", "code_prefixes": ["com.yandex.metrica"], "domains": ["appmetrica.yandex.com", "mc.yandex.ru"], "data": ["device identifiers", "app usage events", "location"]},
-    {"name": "Huawei Analytics / Ads", "category": "analytics", "code_prefixes": ["com.huawei.hms.analytics", "com.huawei.hms.ads"], "domains": ["hicloud.com", "dbankcloud.com"], "data": ["device identifiers", "app usage events"]},
-    {"name": "Baidu / Umeng", "category": "analytics", "code_prefixes": ["com.umeng", "com.baidu.mobstat"], "domains": ["umeng.com", "umsns.com", "baidu.com"], "data": ["device identifiers", "app usage events", "location"]},
-    {"name": "Razorpay (payment SDK, device fingerprinting)", "category": "payments", "code_prefixes": ["com.razorpay"], "domains": ["razorpay.com", "lumberjack.razorpay.com"], "data": ["device identifiers", "installed payment apps"]}
+    {
+      "name": "Google Analytics / Firebase Analytics",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.google.firebase.analytics",
+        "com.google.android.gms.measurement",
+        "com.google.android.gms.analytics"
+      ],
+      "domains": [
+        "app-measurement.com",
+        "google-analytics.com",
+        "analytics.google.com",
+        "firebaselogging.googleapis.com"
+      ],
+      "data": [
+        "device identifiers",
+        "app usage events",
+        "approximate location"
+      ]
+    },
+    {
+      "name": "Google AdMob / Ads",
+      "category": "advertising",
+      "code_prefixes": [
+        "com.google.android.gms.ads",
+        "com.google.ads"
+      ],
+      "domains": [
+        "googleads.g.doubleclick.net",
+        "doubleclick.net",
+        "googlesyndication.com",
+        "pagead2.googlesyndication.com",
+        "googleadservices.com"
+      ],
+      "data": [
+        "advertising ID",
+        "device identifiers",
+        "ad interactions"
+      ]
+    },
+    {
+      "name": "Firebase Crashlytics",
+      "category": "crash reporting",
+      "code_prefixes": [
+        "com.google.firebase.crashlytics",
+        "com.crashlytics"
+      ],
+      "domains": [
+        "crashlytics.com",
+        "firebasecrashlytics.googleapis.com"
+      ],
+      "data": [
+        "device model",
+        "OS version",
+        "crash traces"
+      ]
+    },
+    {
+      "name": "Facebook / Meta SDK",
+      "category": "advertising",
+      "code_prefixes": [
+        "com.facebook.appevents",
+        "com.facebook.ads",
+        "com.facebook.FacebookSdk",
+        "com.facebook.internal.logging",
+        "com.facebook.sdk"
+      ],
+      "domains": [
+        "graph.facebook.com",
+        "connect.facebook.net",
+        "facebook.com/tr"
+      ],
+      "data": [
+        "advertising ID",
+        "app events",
+        "device identifiers"
+      ]
+    },
+    {
+      "name": "AppsFlyer",
+      "category": "attribution",
+      "code_prefixes": [
+        "com.appsflyer"
+      ],
+      "domains": [
+        "appsflyer.com",
+        "appsflyersdk.com",
+        "onelink.me"
+      ],
+      "data": [
+        "advertising ID",
+        "install attribution",
+        "device identifiers"
+      ]
+    },
+    {
+      "name": "Adjust",
+      "category": "attribution",
+      "code_prefixes": [
+        "com.adjust.sdk"
+      ],
+      "domains": [
+        "adjust.com",
+        "adjust.io",
+        "adj.st"
+      ],
+      "data": [
+        "advertising ID",
+        "install attribution"
+      ]
+    },
+    {
+      "name": "Branch",
+      "category": "attribution",
+      "code_prefixes": [
+        "io.branch"
+      ],
+      "domains": [
+        "branch.io",
+        "app.link",
+        "bnc.lt"
+      ],
+      "data": [
+        "device identifiers",
+        "deep link attribution"
+      ]
+    },
+    {
+      "name": "Singular",
+      "category": "attribution",
+      "code_prefixes": [
+        "com.singular.sdk"
+      ],
+      "domains": [
+        "singular.net"
+      ],
+      "data": [
+        "advertising ID",
+        "install attribution"
+      ]
+    },
+    {
+      "name": "Kochava",
+      "category": "attribution",
+      "code_prefixes": [
+        "com.kochava"
+      ],
+      "domains": [
+        "kochava.com"
+      ],
+      "data": [
+        "advertising ID",
+        "device identifiers"
+      ]
+    },
+    {
+      "name": "Mixpanel",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.mixpanel"
+      ],
+      "domains": [
+        "mixpanel.com"
+      ],
+      "data": [
+        "app usage events",
+        "user profile properties"
+      ]
+    },
+    {
+      "name": "Amplitude",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.amplitude"
+      ],
+      "domains": [
+        "amplitude.com",
+        "api2.amplitude.com"
+      ],
+      "data": [
+        "app usage events",
+        "device identifiers"
+      ]
+    },
+    {
+      "name": "Segment",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.segment.analytics"
+      ],
+      "domains": [
+        "segment.io",
+        "segment.com"
+      ],
+      "data": [
+        "app usage events",
+        "user traits"
+      ]
+    },
+    {
+      "name": "CleverTap",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.clevertap"
+      ],
+      "domains": [
+        "clevertap-prod.com",
+        "wzrkt.com"
+      ],
+      "data": [
+        "app usage events",
+        "push tokens"
+      ]
+    },
+    {
+      "name": "MoEngage",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.moengage"
+      ],
+      "domains": [
+        "moengage.com"
+      ],
+      "data": [
+        "app usage events",
+        "push tokens"
+      ]
+    },
+    {
+      "name": "WebEngage",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.webengage"
+      ],
+      "domains": [
+        "webengage.com",
+        "webengage.co"
+      ],
+      "data": [
+        "app usage events",
+        "push tokens"
+      ]
+    },
+    {
+      "name": "Braze",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.braze",
+        "com.appboy"
+      ],
+      "domains": [
+        "braze.com",
+        "appboy.com"
+      ],
+      "data": [
+        "app usage events",
+        "push tokens"
+      ]
+    },
+    {
+      "name": "OneSignal",
+      "category": "push / engagement",
+      "code_prefixes": [
+        "com.onesignal"
+      ],
+      "domains": [
+        "onesignal.com"
+      ],
+      "data": [
+        "push tokens",
+        "device identifiers"
+      ]
+    },
+    {
+      "name": "Flurry",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.flurry"
+      ],
+      "domains": [
+        "flurry.com"
+      ],
+      "data": [
+        "app usage events",
+        "device identifiers"
+      ]
+    },
+    {
+      "name": "Microsoft App Center",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.microsoft.appcenter"
+      ],
+      "domains": [
+        "appcenter.ms"
+      ],
+      "data": [
+        "app usage events",
+        "crash traces"
+      ]
+    },
+    {
+      "name": "Sentry",
+      "category": "crash reporting",
+      "code_prefixes": [
+        "io.sentry"
+      ],
+      "domains": [
+        "sentry.io"
+      ],
+      "data": [
+        "device model",
+        "crash traces"
+      ]
+    },
+    {
+      "name": "Hotjar / UXCam / FullStory (session replay)",
+      "category": "session replay",
+      "code_prefixes": [
+        "com.uxcam",
+        "com.fullstory",
+        "com.hotjar",
+        "com.smartlook"
+      ],
+      "domains": [
+        "uxcam.com",
+        "fullstory.com",
+        "hotjar.com",
+        "smartlook.com"
+      ],
+      "data": [
+        "screen recordings",
+        "touch events"
+      ]
+    },
+    {
+      "name": "AppLovin / MAX",
+      "category": "advertising",
+      "code_prefixes": [
+        "com.applovin"
+      ],
+      "domains": [
+        "applovin.com",
+        "applvn.com"
+      ],
+      "data": [
+        "advertising ID",
+        "device identifiers",
+        "ad interactions"
+      ]
+    },
+    {
+      "name": "Unity Ads",
+      "category": "advertising",
+      "code_prefixes": [
+        "com.unity3d.ads",
+        "com.unity3d.services"
+      ],
+      "domains": [
+        "unity3d.com",
+        "unityads.unity3d.com"
+      ],
+      "data": [
+        "advertising ID",
+        "device identifiers"
+      ]
+    },
+    {
+      "name": "ironSource",
+      "category": "advertising",
+      "code_prefixes": [
+        "com.ironsource"
+      ],
+      "domains": [
+        "ironsrc.com",
+        "supersonicads.com"
+      ],
+      "data": [
+        "advertising ID",
+        "device identifiers"
+      ]
+    },
+    {
+      "name": "InMobi",
+      "category": "advertising",
+      "code_prefixes": [
+        "com.inmobi"
+      ],
+      "domains": [
+        "inmobi.com"
+      ],
+      "data": [
+        "advertising ID",
+        "location",
+        "device identifiers"
+      ]
+    },
+    {
+      "name": "Vungle / Liftoff",
+      "category": "advertising",
+      "code_prefixes": [
+        "com.vungle"
+      ],
+      "domains": [
+        "vungle.com"
+      ],
+      "data": [
+        "advertising ID",
+        "device identifiers"
+      ]
+    },
+    {
+      "name": "TikTok SDK",
+      "category": "advertising",
+      "code_prefixes": [
+        "com.bytedance",
+        "com.tiktok"
+      ],
+      "domains": [
+        "tiktok.com",
+        "byteoversea.com",
+        "musical.ly"
+      ],
+      "data": [
+        "advertising ID",
+        "app events"
+      ]
+    },
+    {
+      "name": "Yandex Metrica / AppMetrica",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.yandex.metrica"
+      ],
+      "domains": [
+        "appmetrica.yandex.com",
+        "mc.yandex.ru"
+      ],
+      "data": [
+        "device identifiers",
+        "app usage events",
+        "location"
+      ]
+    },
+    {
+      "name": "Huawei Analytics / Ads",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.huawei.hms.analytics",
+        "com.huawei.hms.ads"
+      ],
+      "domains": [
+        "hicloud.com",
+        "dbankcloud.com"
+      ],
+      "data": [
+        "device identifiers",
+        "app usage events"
+      ]
+    },
+    {
+      "name": "Baidu / Umeng",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.umeng",
+        "com.baidu.mobstat"
+      ],
+      "domains": [
+        "umeng.com",
+        "umsns.com",
+        "baidu.com"
+      ],
+      "data": [
+        "device identifiers",
+        "app usage events",
+        "location"
+      ]
+    },
+    {
+      "name": "Razorpay (payment SDK, device fingerprinting)",
+      "category": "payments",
+      "code_prefixes": [
+        "com.razorpay"
+      ],
+      "domains": [
+        "razorpay.com",
+        "lumberjack.razorpay.com"
+      ],
+      "data": [
+        "device identifiers",
+        "installed payment apps"
+      ]
+    },
+    {
+      "name": "Microsoft Clarity",
+      "category": "session replay",
+      "code_prefixes": [
+        "com.microsoft.clarity"
+      ],
+      "domains": [
+        "clarity.ms",
+        "clarity.microsoft.com"
+      ],
+      "data": [
+        "screen recordings / session replay",
+        "touch and scroll events",
+        "device identifiers"
+      ]
+    },
+    {
+      "name": "RudderStack",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.rudderstack"
+      ],
+      "domains": [
+        "rudderstack.com",
+        "rudderlabs.com",
+        "rudderstack.io"
+      ],
+      "data": [
+        "app usage events",
+        "user traits",
+        "device identifiers",
+        "forwards events to downstream destinations"
+      ]
+    },
+    {
+      "name": "GrowthBook",
+      "category": "experimentation",
+      "code_prefixes": [
+        "com.sdk.growthbook"
+      ],
+      "domains": [
+        "growthbook.io"
+      ],
+      "data": [
+        "user attributes for A/B targeting",
+        "experiment exposure events"
+      ]
+    },
+    {
+      "name": "Google Tag Manager",
+      "category": "analytics",
+      "code_prefixes": [
+        "com.google.android.gms.tagmanager"
+      ],
+      "domains": [
+        "googletagmanager.com"
+      ],
+      "data": [
+        "container-defined tags (may load other trackers)"
+      ]
+    },
+    {
+      "name": "Truecaller SDK",
+      "category": "authentication / identity",
+      "code_prefixes": [
+        "com.truecaller.android"
+      ],
+      "domains": [
+        "truecaller.com"
+      ],
+      "data": [
+        "phone number",
+        "profile data",
+        "device and network identifiers"
+      ]
+    },
+    {
+      "name": "OTPless",
+      "category": "authentication / identity",
+      "code_prefixes": [
+        "com.otpless"
+      ],
+      "domains": [
+        "otpless.com",
+        "otpless.tech",
+        "otpless.app"
+      ],
+      "data": [
+        "phone number",
+        "device identifiers",
+        "authentication events"
+      ]
+    },
+    {
+      "name": "Agora (real-time audio/video)",
+      "category": "real-time communications",
+      "code_prefixes": [
+        "io.agora"
+      ],
+      "domains": [
+        "agora.io",
+        "sd-rtn.com"
+      ],
+      "data": [
+        "audio/video streams",
+        "device and network information"
+      ]
+    },
+    {
+      "name": "Stripe",
+      "category": "payments",
+      "code_prefixes": [
+        "com.stripe"
+      ],
+      "domains": [
+        "stripe.com",
+        "stripe.network"
+      ],
+      "data": [
+        "payment details",
+        "device fingerprint"
+      ]
+    },
+    {
+      "name": "PayPal",
+      "category": "payments",
+      "code_prefixes": [
+        "com.paypal"
+      ],
+      "domains": [
+        "paypal.com",
+        "paypalobjects.com"
+      ],
+      "data": [
+        "payment details",
+        "device fingerprint"
+      ]
+    },
+    {
+      "name": "Cardinal Commerce (3-D Secure)",
+      "category": "payments",
+      "code_prefixes": [
+        "com.cardinalcommerce"
+      ],
+      "domains": [
+        "cardinalcommerce.com"
+      ],
+      "data": [
+        "payment details",
+        "device fingerprint for fraud scoring"
+      ]
+    },
+    {
+      "name": "Paytm payments",
+      "category": "payments",
+      "code_prefixes": [
+        "com.paytm"
+      ],
+      "domains": [
+        "paytm.com",
+        "paytmpayments.com"
+      ],
+      "data": [
+        "payment details",
+        "device identifiers"
+      ]
+    },
+    {
+      "name": "PhonePe payments",
+      "category": "payments",
+      "code_prefixes": [
+        "com.phonepe"
+      ],
+      "domains": [
+        "phonepe.com"
+      ],
+      "data": [
+        "payment details",
+        "installed payment apps"
+      ]
+    },
+    {
+      "name": "Easebuzz payments",
+      "category": "payments",
+      "code_prefixes": [
+        "com.easebuzz"
+      ],
+      "domains": [
+        "easebuzz.in"
+      ],
+      "data": [
+        "payment details"
+      ]
+    },
+    {
+      "name": "PayU payments",
+      "category": "payments",
+      "code_prefixes": [
+        "com.payu"
+      ],
+      "domains": [
+        "payu.in",
+        "payu.com"
+      ],
+      "data": [
+        "payment details",
+        "device identifiers"
+      ]
+    },
+    {
+      "name": "Sekura (mobile network identity) - UNCONFIRMED ROLE",
+      "category": "needs manual review",
+      "code_prefixes": [],
+      "domains": [
+        "sekuramobile.com"
+      ],
+      "data": [
+        "mobile network identifiers (vendor role not confirmed from this binary: seen only as a host string)"
+      ]
+    }
   ],
   "permission_data_map": {
     "android.permission.ACCESS_FINE_LOCATION": "precise location",
@@ -57,14 +739,77 @@
     "com.google.android.gms.permission.AD_ID": "advertising ID"
   },
   "pe_import_signals": {
-    "hardware_fingerprint": ["GetVolumeInformationW", "GetVolumeInformationA", "GetAdaptersInfo", "GetAdaptersAddresses", "GetComputerNameW", "GetComputerNameA", "GetSystemFirmwareTable"],
-    "keystroke_or_input_capture": ["SetWindowsHookExW", "SetWindowsHookExA", "GetAsyncKeyState", "GetKeyboardState", "GetRawInputData", "RegisterRawInputDevices"],
-    "screen_capture": ["BitBlt", "GetDC", "GetWindowDC", "PrintWindow", "CreateCompatibleBitmap"],
-    "clipboard_access": ["GetClipboardData", "OpenClipboard", "AddClipboardFormatListener"],
-    "process_or_window_enumeration": ["CreateToolhelp32Snapshot", "Process32FirstW", "Process32NextW", "EnumProcesses", "EnumWindows", "GetForegroundWindow"],
-    "network_communication": ["InternetOpenW", "InternetOpenA", "InternetConnectW", "HttpSendRequestW", "WinHttpOpen", "WinHttpSendRequest", "WSAStartup", "URLDownloadToFileW"],
-    "browser_or_credential_store": ["CryptUnprotectData", "CredEnumerateW", "CredReadW"],
-    "installed_software_or_registry_survey": ["RegEnumKeyExW", "RegEnumValueW"]
+    "hardware_fingerprint": [
+      "GetVolumeInformationW",
+      "GetVolumeInformationA",
+      "GetAdaptersInfo",
+      "GetAdaptersAddresses",
+      "GetComputerNameW",
+      "GetComputerNameA",
+      "GetSystemFirmwareTable"
+    ],
+    "keystroke_or_input_capture": [
+      "SetWindowsHookExW",
+      "SetWindowsHookExA",
+      "GetAsyncKeyState",
+      "GetKeyboardState",
+      "GetRawInputData",
+      "RegisterRawInputDevices"
+    ],
+    "screen_capture": [
+      "BitBlt",
+      "GetDC",
+      "GetWindowDC",
+      "PrintWindow",
+      "CreateCompatibleBitmap"
+    ],
+    "clipboard_access": [
+      "GetClipboardData",
+      "OpenClipboard",
+      "AddClipboardFormatListener"
+    ],
+    "process_or_window_enumeration": [
+      "CreateToolhelp32Snapshot",
+      "Process32FirstW",
+      "Process32NextW",
+      "EnumProcesses",
+      "EnumWindows",
+      "GetForegroundWindow"
+    ],
+    "network_communication": [
+      "InternetOpenW",
+      "InternetOpenA",
+      "InternetConnectW",
+      "HttpSendRequestW",
+      "WinHttpOpen",
+      "WinHttpSendRequest",
+      "WSAStartup",
+      "URLDownloadToFileW"
+    ],
+    "browser_or_credential_store": [
+      "CryptUnprotectData",
+      "CredEnumerateW",
+      "CredReadW"
+    ],
+    "installed_software_or_registry_survey": [
+      "RegEnumKeyExW",
+      "RegEnumValueW"
+    ]
   },
-  "benign_domains": ["schemas.android.com", "www.w3.org", "w3.org", "schemas.microsoft.com", "www.apache.org", "apache.org", "xmlpull.org", "android.com", "developer.android.com", "github.com", "example.com", "localhost", "www.googleapis.com", "play.google.com"]
+  "benign_domains": [
+    "schemas.android.com",
+    "www.w3.org",
+    "w3.org",
+    "schemas.microsoft.com",
+    "www.apache.org",
+    "apache.org",
+    "xmlpull.org",
+    "android.com",
+    "developer.android.com",
+    "github.com",
+    "example.com",
+    "localhost",
+    "www.googleapis.com",
+    "play.google.com"
+  ]
 }
