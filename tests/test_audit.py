@@ -1,0 +1,79 @@
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from audit import cli, compare, report  # noqa: E402
+from audit.common import extract_hosts, host_matches, load_signatures, match_trackers  # noqa: E402
+
+FIX = Path(__file__).parent / "fixtures"
+SIGS = load_signatures()
+
+
+def run(args, tmp_path):
+    assert cli.main([*args, "--out", str(tmp_path)]) == 0
+    (out,) = [p for p in tmp_path.iterdir() if p.is_dir()]
+    return out, json.loads((out / "findings.json").read_text())
+
+
+def test_host_matching():
+    assert host_matches("api2.amplitude.com", "amplitude.com")
+    assert not host_matches("notamplitude.com", "amplitude.com")
+
+
+def test_extract_hosts():
+    h = extract_hosts(["see https://graph.facebook.com/v1/x, and http://localhost:8080/a"])
+    assert "graph.facebook.com" in h
+
+
+def test_match_trackers_by_code_and_dedupes():
+    t = match_trackers(SIGS, ["com.appsflyer.AppsFlyerLib"], {"api2.amplitude.com": ["https://api2.amplitude.com/x"]}, "")
+    names = {x["name"] for x in t}
+    assert {"AppsFlyer", "Amplitude"} <= names
+    amp = next(x for x in t if x["name"] == "Amplitude")
+    assert len(amp["evidence"]) == len({(e["kind"], e["value"]) for e in amp["evidence"]})
+
+
+def test_declared_matching():
+    assert compare.tracker_declared("Google Analytics / Firebase Analytics", ["Firebase Analytics"])
+    assert not compare.tracker_declared("AppsFlyer", ["Firebase Analytics"])
+
+
+def test_apk_with_declaration(tmp_path):
+    out, findings = run(["analyze", str(FIX / "demo_tracker_app.apk"), "--declared", str(FIX / "declared_demo.json")], tmp_path)
+    undeclared = {f["title"] for f in findings if f["status"] == "undeclared"}
+    assert any("Facebook" in t for t in undeclared)
+    assert any("AppsFlyer" in t for t in undeclared)
+    assert any("READ_CONTACTS" in t for t in undeclared)
+    declared = {f["title"] for f in findings if f["status"] == "declared"}
+    assert any("CAMERA" in t for t in declared)
+    assert not any("demo-backend" in f["title"] for f in findings)  # declared first-party host is skipped
+
+
+def test_apk_without_declaration_never_says_undeclared(tmp_path):
+    _, findings = run(["analyze", str(FIX / "demo_tracker_app.apk")], tmp_path)
+    assert findings and all(f["status"] != "undeclared" for f in findings)
+
+
+def test_har_flags_identifiers(tmp_path):
+    _, findings = run(["har", str(FIX / "capture_demo.har"), "--declared", str(FIX / "declared_demo.json")], tmp_path)
+    transit = [f for f in findings if f["type"] == "data_in_transit"]
+    assert any("graph.facebook.com" in f["title"] for f in transit)
+    assert any("lat" in f["detail"] for f in transit)
+
+
+def test_custody_verify_detects_tampering(tmp_path):
+    out, _ = run(["analyze", str(FIX / "demo_tracker_app.apk")], tmp_path)
+    assert report.verify(str(out)) == []
+    (out / "report.md").write_text("edited", encoding="utf-8")
+    assert report.verify(str(out)) == ["modified: report.md"]
+
+
+def test_rejects_non_binary(tmp_path):
+    f = tmp_path / "x.bin"
+    f.write_bytes(b"hello world")
+    with pytest.raises(SystemExit):
+        cli.main(["analyze", str(f), "--out", str(tmp_path / "o")])
