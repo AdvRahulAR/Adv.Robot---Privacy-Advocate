@@ -1,0 +1,7 @@
+# Samples under analysis and generated evidence packs stay local; do not commit third-party binaries.
+samples/
+out/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/

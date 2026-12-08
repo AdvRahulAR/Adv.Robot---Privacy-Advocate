@@ -1,0 +1,50 @@
+# Privacy audit workflow
+
+Goal: establish, with reproducible evidence, whether an app collects or shares data beyond what it disclosed to the user and obtained consent for.
+
+## 0. Before you start
+- Obtain the sample lawfully (official store or the vendor's own distribution) and record where and when. Fill in `templates/chain_of_custody.md`.
+- Confirm with counsel that your analysis method is permitted for your purpose and jurisdiction (terms of use, IT Act, Copyright Act exceptions). Do not circumvent access controls or analyse other people's data.
+
+## 1. Capture the declaration (what the user was told)
+- Save the privacy policy page as PDF and note its URL, version and retrieval date.
+- Record the consent flow at first launch (screenshots / screen recording): what was shown, what was pre-ticked, what happened if the user declined.
+- Write `declared.json` from `templates/declared.example.json`: trackers, permissions, data categories and domains the notice discloses. Be literal: if the policy does not mention it, it is not declared.
+
+## 2. Static analysis
+```bash
+python -m audit analyze samples/app.apk --declared declared.json --out out
+python -m audit analyze samples/app.exe --declared declared.json --out out
+```
+Produces `out/<name>_<sha12>/` with `report.md`, `findings.json`, `analysis.json`, `custody.json`. For APKs it reports permissions, embedded tracker SDKs (class names and strings), embedded hosts and manifest metadata. For PE files it reports imported-API capabilities (fingerprinting, input/screen/clipboard capture, networking), embedded hosts and tracker domains.
+
+For deeper manual review, decompile and read the code yourself:
+```bash
+jadx -d work/app_jadx samples/app.apk
+apktool d samples/app.apk -o work/app_apktool
+```
+
+## 3. Dynamic verification (confirm transmission)
+Static findings show capability. To show data actually left the device:
+1. Run the app on a test device or emulator behind mitmproxy, **with a fresh install and before granting consent**, then repeat after declining and after accepting.
+2. Export a HAR (for example `mitmdump --set hardump=capture.har`).
+3. `python -m audit har capture.har --declared declared.json --out out`
+
+Compare the three runs: traffic to undeclared third parties before consent, or after the user declined, is the strongest class of finding. Keep the raw capture; the report only summarises it.
+
+## 4. Review every finding by hand
+- `undeclared` is a heuristic match. Read the policy text again and confirm.
+- Check first-party vs third-party for each host flagged `unverified`.
+- Discard false positives and write the reasoning down.
+
+## 5. Assemble the evidence pack
+- `report.md`, `findings.json`, `analysis.json`, `custody.json`, `declared_input.json`
+- the original sample, policy PDF, consent screenshots, raw HAR
+- completed chain of custody record
+- `python -m audit verify out/<name>_<sha12>` should print `OK` just before filing, and the final hashes should be recorded.
+
+## 6. Mapping to a complaint
+Map each confirmed finding to the notice/consent obligations you rely on, for example under the Digital Personal Data Protection Act, 2023 (notice and consent; purpose limitation; children's data) and its Rules, plus sector rules if any. Verify provisions against the current official text before filing. Counsel owns the legal characterisation; this tool provides technical evidence only.
+
+## Extending the signatures
+Add entries to `audit/data/trackers.json` (`code_prefixes`, `domains`, `data`). Re-run the tests: `python -m pytest`.

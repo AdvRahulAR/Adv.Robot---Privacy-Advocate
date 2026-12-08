@@ -1,0 +1,1 @@
+{"app": "DemoApp", "policy_url": "https://example.test/privacy", "declared_trackers": ["Firebase Analytics"], "declared_permissions": ["android.permission.CAMERA"], "declared_data": ["email"], "declared_domains": ["demo-backend.example.org"]}
