@@ -116,6 +116,20 @@ def build_findings(result: dict, sigs: dict, declared: dict | None) -> list[dict
                                f"Keys: {', '.join(tr['pii_like_keys']) or 'none'}; UUID-like values: {tr['uuid_like_values']}; email-like values: {tr['email_like_values']}. Verify against raw capture.",
                                [{"kind": "url", "value": u} for u in tr["sample_urls"]], "observed"))
 
+    # Analyst reviews: a human who has read the code can narrow or correct an automated finding.
+    # Each review needs a note; the original rating is kept in the finding for transparency.
+    for rv in d.get("analyst_reviews", []):
+        key = rv.get("match", "").lower()
+        note = rv.get("note", "").strip()
+        if not key or not note:
+            continue
+        for f in findings:
+            if f["type"] in ("tracker", "permission", "capability") and f["title"].lower().startswith(key):
+                f["original"] = {"severity": f["severity"], "status": f["status"]}
+                f["severity"] = rv.get("severity", "info")
+                f["status"] = rv.get("status", "reviewed")
+                f["detail"] = (f["detail"].rstrip() + " ANALYST REVIEW: " + note).strip()
+
     order = {"high": 0, "medium": 1, "low": 2, "info": 3}
     findings.sort(key=lambda x: (order[x["severity"]], x["id"]))
     return findings

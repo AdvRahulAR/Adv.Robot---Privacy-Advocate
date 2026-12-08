@@ -35,7 +35,7 @@ def _comparison(findings: list[dict], analysis: dict, declared: dict | None) -> 
         return [], "No declaration was supplied, so nothing is compared. Re-run the audit with --declared to populate this table."
     trackers = [(*_split_title(f["title"]), f) for f in findings if f["type"] == "tracker"]
     rows: list[dict] = []
-    ads = [n for n, c, _ in trackers if c in ("advertising", "attribution")]
+    ads = [n for n, c, f in trackers if c in ("advertising", "attribution") and f["status"] == "undeclared"]
     ds = declared.get("play_data_safety") or {}
     if ds.get("shared_with_third_parties") and ads:
         rows.append({"said": f"Store listing: “{ds['shared_with_third_parties']}.”",
@@ -105,7 +105,7 @@ def build(out_dir: str | Path, dest: str | Path | None = None) -> Path:
         "subtitle": f"{sample['filename']} · analysed {custody['analysed_at_utc']}",
         "comparison": comparison, "comparison_note": note,
         "sample_rows": _sample_rows(analysis, sample), "integrity_rows": integrity,
-        "findings": [{k: f[k] for k in ("id", "type", "severity", "status", "title", "detail")} | {"evidence": [e["value"] for e in f["evidence"]][:6]} for f in findings],
+        "findings": [{k: f[k] for k in ("id", "type", "severity", "status", "title", "detail")} | ({"original": f["original"]} if "original" in f else {}) | {"evidence": [e["value"] for e in f["evidence"]][:6]} for f in findings],
     }
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     title = f"Privacy audit dashboard · {app} (preliminary)".replace("&", "&amp;").replace("<", "&lt;")

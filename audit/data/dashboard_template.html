@@ -118,7 +118,7 @@ const ICON = {
   neutral:'<svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
 };
 const SEV = {high:{tone:'critical',label:'High',color:'var(--critical)'},medium:{tone:'serious',label:'Medium',color:'var(--serious)'},low:{tone:'warning',label:'Low',color:'var(--warning)'},info:{tone:'neutral',label:'Info',color:'var(--neutral)'}};
-const STATUS = {undeclared:['critical','Undeclared'],generic_disclosure:['warning','Generic disclosure only'],declared:['good','Declared'],unverified:['neutral','Unverified'],info:['neutral','Info'],not_compared:['neutral','Not compared'],capability:['serious','Capability'],observed:['serious','Observed']};
+const STATUS = {undeclared:['critical','Undeclared'],generic_disclosure:['warning','Generic disclosure only'],declared:['good','Declared'],unverified:['neutral','Unverified'],info:['neutral','Info'],not_compared:['neutral','Not compared'],capability:['serious','Capability'],reviewed:['neutral','Reviewed: narrower than detected'],observed:['serious','Observed']};
 const pill = (tone,t) => `<span class="pill ${tone}">${ICON[tone]}${esc(t)}</span>`;
 
 const F = D.findings;
@@ -133,6 +133,7 @@ const k = [
   [count(f=>f.status==='undeclared'&&f.severity==='medium'),'Medium-severity, undeclared','serious','Review'],
   [count(f=>f.status==='generic_disclosure'),'Generic disclosure only','warning','Vendor not named'],
   [count(f=>f.status==='declared'),'Declared and consistent','good','Matches documents'],
+  [count(f=>f.status==='reviewed'),'Narrowed after code review','neutral','Analyst note on each'],
   [count(f=>f.type==='host'),'Other embedded hosts (not SDK matches)','neutral','Unverified, for manual review']
 ];
 $('#kpis').innerHTML = k.map(([n,l,tone,t])=>`<div class="card kpi"><div class="n">${n}</div><div class="l">${l}</div><div class="tag ${tone}">${ICON[tone]}${t}</div></div>`).join('');
