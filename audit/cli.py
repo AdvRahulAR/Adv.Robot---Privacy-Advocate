@@ -5,7 +5,7 @@ import json
 import sys
 import zipfile
 
-from . import apk, compare, har, pe, report
+from . import apk, compare, dashboard, har, pe, report
 from .common import load_signatures
 
 
@@ -63,7 +63,14 @@ def main(argv=None) -> int:
         p.add_argument("--signatures", help="alternative signature file")
     v = sub.add_parser("verify", help="re-check output hashes against custody.json")
     v.add_argument("outdir")
+    d = sub.add_parser("dashboard", help="build a static HTML dashboard from an audit output directory")
+    d.add_argument("outdir", help="an out/<name>_<sha12> directory produced by analyze or har")
+    d.add_argument("--dest", help="where to write index.html (default: <outdir>/dashboard)")
     args = ap.parse_args(argv)
+    if args.cmd == "dashboard":
+        dest = dashboard.build(args.outdir, args.dest)
+        print(f"dashboard written -> {dest}/index.html (self-contained; also netlify.toml with noindex/CSP headers)")
+        return 0
     if args.cmd == "verify":
         problems = report.verify(args.outdir)
         print("OK: all outputs match custody.json" if not problems else "\n".join(problems))

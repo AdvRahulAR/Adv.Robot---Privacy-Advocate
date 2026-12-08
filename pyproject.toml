@@ -16,4 +16,4 @@ audit = "audit.cli:main"
 include = ["audit*"]
 
 [tool.setuptools.package-data]
-audit = ["data/*.json"]
+audit = ["data/*.json", "data/*.html"]

@@ -94,3 +94,22 @@ def test_signing_info_never_silently_empty():
     from audit.apk import analyze_apk
     r = analyze_apk(str(FIX / "demo_tracker_app.apk"), SIGS)
     assert isinstance(r["signing"], list)  # unsigned fixture: empty, but no crash
+
+
+def test_dashboard_is_generic_self_contained_and_escaped(tmp_path):
+    out, _ = run(["analyze", str(FIX / "demo_tracker_app.apk"), "--declared", str(FIX / "declared_demo.json")], tmp_path)
+    assert cli.main(["dashboard", str(out)]) == 0
+    html = (out / "dashboard" / "index.html").read_text(encoding="utf-8")
+    assert "DemoApp" in html and "__DATA__" not in html and "__TITLE__" not in html
+    assert "Astrotalk" not in html  # no case data baked into the template
+    assert "<script src" not in html and "http://" not in html.split('<script id="data"')[0]  # no external loads
+    assert "noindex" in html
+    toml = (out / "dashboard" / "netlify.toml").read_text(encoding="utf-8")
+    assert "X-Robots-Tag" in toml and "Content-Security-Policy" in toml
+
+
+@pytest.mark.parametrize("args", [["har", str(FIX / "capture_demo.har")]])
+def test_dashboard_builds_for_har_without_declaration(tmp_path, args):
+    out, _ = run(args, tmp_path)
+    assert cli.main(["dashboard", str(out), "--dest", str(tmp_path / "site")]) == 0
+    assert "nothing is compared" in (tmp_path / "site" / "index.html").read_text(encoding="utf-8")

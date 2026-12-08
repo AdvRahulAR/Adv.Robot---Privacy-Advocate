@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>__TITLE__</title>
+<style>
+:root{color-scheme:light;
+  --surface-1:#ffffff;--surface-2:#f6f6f6;--border:#e2e2e2;--grid:#ececec;
+  --text-primary:#191919;--text-secondary:#5f5f5f;
+  --series-1:#257de0;--ramp-250:#84b9f3;
+  --critical:#dc3c3d;--serious:#f18a59;--warning:#fbb315;--good:#0aac23;--neutral:#8a8a8a;
+  --critical-ink:#a82525;--serious-ink:#9a4a1b;--warning-ink:#7a5600;--good-ink:#006c10;
+}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --surface-1:#191919;--surface-2:#222222;--border:#3a3a3a;--grid:#2c2c2c;
+  --text-primary:#efefef;--text-secondary:#a3a3a3;--series-1:#338ced;--ramp-250:#1757ac;
+  --critical-ink:#f08a8b;--serious-ink:#f5b08d;--warning-ink:#fbd06a;--good-ink:#6fd47e;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-1);color:var(--text-primary);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--series-1)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 64px}
+.banner{background:var(--surface-2);border:1px solid var(--border);border-left:4px solid var(--serious);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--text-secondary)}
+.banner b{color:var(--text-primary)}
+h1{font-size:24px;margin:18px 0 2px;letter-spacing:-.2px}
+h2{font-size:17px;margin:34px 0 4px}
+.sub{color:var(--text-secondary);margin:0 0 14px;font-size:13.5px}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.kpi .n{font-size:34px;font-weight:650;line-height:1.1}
+.kpi .l{font-size:13px;color:var(--text-secondary)}
+.kpi .tag{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:600;margin-top:6px}
+.tag.critical{color:var(--critical-ink)}.tag.serious{color:var(--serious-ink)}.tag.warning{color:var(--warning-ink)}.tag.good{color:var(--good-ink)}.tag.neutral{color:var(--text-secondary)}
+.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:13.5px}
+dt{color:var(--text-secondary)}dd{margin:0;word-break:break-all}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--text-secondary);background:var(--surface-2);position:sticky;top:0}
+.tbl{border:1px solid var(--border);border-radius:10px;overflow:auto;max-height:560px}
+.pill{display:inline-flex;gap:5px;align-items:center;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;border:1px solid currentColor;white-space:nowrap}
+.pill.critical{color:var(--critical-ink)}.pill.serious{color:var(--serious-ink)}.pill.warning{color:var(--warning-ink)}.pill.good{color:var(--good-ink)}.pill.neutral{color:var(--text-secondary)}
+.ico{width:12px;height:12px;flex:none}
+.barrow{display:grid;grid-template-columns:150px 1fr 40px;gap:10px;align-items:center;margin:9px 0;font-size:13.5px}
+.track{height:14px;background:transparent;position:relative}
+.bar{height:14px;border-radius:0 4px 4px 0;min-width:2px}
+.barrow .v{font-weight:600;text-align:right}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;align-items:center}
+select,input[type=search]{font:inherit;font-size:13.5px;padding:6px 9px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1);color:var(--text-primary)}
+input[type=search]{min-width:220px}
+.cmp td:first-child{width:34%}.cmp td:last-child{width:130px}
+.ev{color:var(--text-secondary);font-size:12.5px;margin-top:3px;word-break:break-all}
+.muted{color:var(--text-secondary)}
+#tip{position:fixed;pointer-events:none;background:var(--text-primary);color:var(--surface-1);padding:6px 9px;border-radius:6px;font-size:12.5px;display:none;z-index:9;max-width:260px}
+details summary{cursor:pointer;font-weight:600;margin:10px 0}
+footer{margin-top:36px;font-size:12.5px;color:var(--text-secondary)}
+@media print{.filters{display:none}.tbl{max-height:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner" role="note"><b>Confidential · preliminary technical analysis.</b> Static analysis shows what the app <i>can</i> do, not that data was collected or sent. Findings marked “undeclared” are a heuristic match against the declaration supplied to the tool and need human review and live-traffic confirmation before any reliance. Not legal advice.</div>
+
+  <h1 id="title"></h1>
+  <p class="sub" id="subtitle"></p>
+
+  <section class="grid kpis" id="kpis" aria-label="Summary"></section>
+
+  <h2>Declared vs detected</h2>
+  <p class="sub"><span id="cmpnote"></span></p>
+  <div class="tbl"><table class="cmp" id="cmp"><thead><tr><th>What was declared</th><th>What the APK contains</th><th>Assessment</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>Findings overview</h2>
+  <div class="grid two">
+    <div class="card"><b>By severity</b> <span class="muted" id="sevnote"></span><div id="sevchart" role="img" aria-label="Findings by severity"></div></div>
+    <div class="card"><b>Embedded SDKs by function</b><div id="catchart" role="img" aria-label="Embedded SDKs by category"></div></div>
+  </div>
+
+  <h2>All findings</h2>
+  <div class="filters">
+    <label>Type <select id="f-type"><option value="">All</option></select></label>
+    <label>Severity <select id="f-sev"><option value="">All</option></select></label>
+    <label>Status <select id="f-status"><option value="">All</option></select></label>
+    <input id="f-q" type="search" placeholder="Search findings or evidence" aria-label="Search findings">
+    <span class="muted" id="f-count"></span>
+  </div>
+  <div class="tbl"><table id="ft"><thead><tr><th>ID</th><th>Severity</th><th>Status</th><th>Finding</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>Sample and evidence integrity</h2>
+  <div class="grid two">
+    <div class="card"><dl id="sample"></dl></div>
+    <div class="card"><dl id="integrity"></dl></div>
+  </div>
+
+  <h2>Limitations</h2>
+  <ul class="muted" style="font-size:13.5px;line-height:1.6">
+    <li>Presence of an SDK, permission or host string is evidence of capability. Transmission must be confirmed with captured traffic, before and after consent.</li>
+    <li>First-launch consent screens have not yet been captured; “undeclared” reflects only the declaration supplied to the tool.</li>
+    <li>Signature matching can miss obfuscated or dynamically loaded code, and can mislabel a vendor’s role. Any item in the “needs manual review” category has an unconfirmed role.</li>
+      </ul>
+  <footer id="foot"></footer>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICON = {
+  critical:'<svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11.5 11h-11z" fill="currentColor"/><rect x="5.4" y="4.6" width="1.2" height="3.4" fill="var(--surface-1)"/><rect x="5.4" y="8.6" width="1.2" height="1.2" fill="var(--surface-1)"/></svg>',
+  serious:'<svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5.5" fill="currentColor"/><rect x="5.4" y="3" width="1.2" height="4" fill="var(--surface-1)"/><rect x="5.4" y="8" width="1.2" height="1.2" fill="var(--surface-1)"/></svg>',
+  warning:'<svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 11.2 6 6 11.2.8 6z" fill="currentColor"/></svg>',
+  good:'<svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5.5" fill="currentColor"/><path d="m3.4 6.2 1.9 1.9 3.3-3.8" stroke="var(--surface-1)" stroke-width="1.4" fill="none"/></svg>',
+  neutral:'<svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
+};
+const SEV = {high:{tone:'critical',label:'High',color:'var(--critical)'},medium:{tone:'serious',label:'Medium',color:'var(--serious)'},low:{tone:'warning',label:'Low',color:'var(--warning)'},info:{tone:'neutral',label:'Info',color:'var(--neutral)'}};
+const STATUS = {undeclared:['critical','Undeclared'],generic_disclosure:['warning','Generic disclosure only'],declared:['good','Declared'],unverified:['neutral','Unverified'],info:['neutral','Info'],not_compared:['neutral','Not compared'],capability:['serious','Capability'],observed:['serious','Observed']};
+const pill = (tone,t) => `<span class="pill ${tone}">${ICON[tone]}${esc(t)}</span>`;
+
+const F = D.findings;
+$('#title').textContent = D.title;
+$('#subtitle').textContent = D.subtitle;
+$('#cmpnote').textContent = D.comparison_note;
+
+// KPIs
+const count = (fn) => F.filter(fn).length;
+const k = [
+  [count(f=>f.status==='undeclared'&&f.severity==='high'),'High-severity, undeclared','critical','Needs explanation'],
+  [count(f=>f.status==='undeclared'&&f.severity==='medium'),'Medium-severity, undeclared','serious','Review'],
+  [count(f=>f.status==='generic_disclosure'),'Generic disclosure only','warning','Vendor not named'],
+  [count(f=>f.status==='declared'),'Declared and consistent','good','Matches documents'],
+  [count(f=>f.type==='host'),'Other embedded hosts (not SDK matches)','neutral','Unverified, for manual review']
+];
+$('#kpis').innerHTML = k.map(([n,l,tone,t])=>`<div class="card kpi"><div class="n">${n}</div><div class="l">${l}</div><div class="tag ${tone}">${ICON[tone]}${t}</div></div>`).join('');
+
+// Comparison
+$('#cmp tbody').innerHTML = D.comparison.map(r=>`<tr><td>${esc(r.said)}</td><td>${esc(r.found)}</td><td>${pill(r.tone,r.label)}</td></tr>`).join('');
+
+// Charts (single scale, thin bars, direct value labels, hover tooltips)
+const tip = $('#tip');
+function bars(el, rows, color) {
+  const max = Math.max(...rows.map(r=>r.v), 1);
+  el.innerHTML = rows.map(r=>`<div class="barrow" data-t="${esc(r.tip)}"><span>${esc(r.l)}</span><div class="track"><div class="bar" style="width:${(r.v/max*100).toFixed(1)}%;background:${r.c||color}"></div></div><span class="v">${r.v}</span></div>`).join('');
+  el.querySelectorAll('.barrow').forEach(b=>{
+    b.addEventListener('mousemove',e=>{tip.textContent=b.dataset.t;tip.style.display='block';tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px'});
+    b.addEventListener('mouseleave',()=>tip.style.display='none');
+  });
+}
+const core = F.filter(f=>f.type!=='host');
+const sevCount = s => core.filter(f=>f.severity===s).length;
+$('#sevnote').textContent = `(excludes ${F.length-core.length} unverified hosts)`;
+bars($('#sevchart'), ['high','medium','low','info'].map(s=>({l:SEV[s].label,v:sevCount(s),c:SEV[s].color,tip:`${SEV[s].label}: ${sevCount(s)} findings`})));
+const cats = {};
+F.filter(f=>f.type==='tracker').forEach(f=>{const c=(f.title.match(/\(([^()]*)\)\s*$/)||[,'other'])[1]; cats[c]=(cats[c]||0)+1;});
+bars($('#catchart'), Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>({l:c,v,tip:`${v} embedded ${c} SDK(s)`})), 'var(--series-1)');
+
+// Findings table
+const types=[...new Set(F.map(f=>f.type))], sevs=['high','medium','low','info'], stats=[...new Set(F.map(f=>f.status))];
+types.forEach(t=>$('#f-type').insertAdjacentHTML('beforeend',`<option>${t}</option>`));
+sevs.forEach(t=>$('#f-sev').insertAdjacentHTML('beforeend',`<option value="${t}">${SEV[t].label}</option>`));
+stats.forEach(t=>$('#f-status').insertAdjacentHTML('beforeend',`<option value="${t}">${(STATUS[t]||[0,t])[1]}</option>`));
+function render(){
+  const ty=$('#f-type').value, sv=$('#f-sev').value, st=$('#f-status').value, q=$('#f-q').value.toLowerCase();
+  const rows=F.filter(f=>(!ty||f.type===ty)&&(!sv||f.severity===sv)&&(!st||f.status===st)&&(!q||(f.title+' '+f.detail+' '+f.evidence.join(' ')).toLowerCase().includes(q)));
+  $('#f-count').textContent=`${rows.length} of ${F.length}`;
+  $('#ft tbody').innerHTML=rows.map(f=>{const s=STATUS[f.status]||['neutral',f.status];
+    return `<tr><td><code>${f.id}</code></td><td>${pill(SEV[f.severity].tone,SEV[f.severity].label)}</td><td>${pill(s[0],s[1])}</td><td><b>${esc(f.title)}</b><div class="muted">${esc(f.detail)}</div><div class="ev">${f.evidence.map(esc).join(' · ')}</div></td></tr>`}).join('');
+}
+['f-type','f-sev','f-status'].forEach(i=>$('#'+i).addEventListener('change',render));$('#f-q').addEventListener('input',render);render();
+
+// Sample + integrity
+$('#sample').innerHTML=D.sample_rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+$('#integrity').innerHTML=D.integrity_rows.map(([a,b,href])=>`<dt>${esc(a)}</dt><dd>${href?`<a href="${esc(href)}" rel="noopener noreferrer">${esc(b)}</a>`:(a==='SHA-256'?`<code>${esc(b)}</code>`:esc(b))}</dd>`).join('');
+$('#foot').textContent='Generated from the audit toolkit’s findings.json, analysis.json and custody.json. This page loads no external scripts, fonts or trackers.';
+</script>
+</body>
+</html>
