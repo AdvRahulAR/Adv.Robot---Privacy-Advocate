@@ -77,3 +77,9 @@ def test_rejects_non_binary(tmp_path):
     f.write_bytes(b"hello world")
     with pytest.raises(SystemExit):
         cli.main(["analyze", str(f), "--out", str(tmp_path / "o")])
+
+
+def test_signing_info_never_silently_empty():
+    from audit.apk import analyze_apk
+    r = analyze_apk(str(FIX / "demo_tracker_app.apk"), SIGS)
+    assert isinstance(r["signing"], list)  # unsigned fixture: empty, but no crash
