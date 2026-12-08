@@ -20,5 +20,13 @@
     "example.com"
   ],
   "generically_disclosed_categories": [],
-  "_help_generic": "Optional. Categories the policy mentions only generically without naming vendors, e.g. [\"payments\", \"analytics\"]. Matching trackers are then reported as generic_disclosure (low) instead of undeclared."
+  "_help_generic": "Optional. Categories the policy mentions only generically without naming vendors, e.g. [\"payments\", \"analytics\"]. Matching trackers are then reported as generic_disclosure (low) instead of undeclared.",
+  "analyst_reviews": [
+    {
+      "match": "Example SDK name (start of the finding title)",
+      "severity": "info",
+      "status": "reviewed",
+      "note": "What the code actually does, with file and line, and why the automated rating was too strong."
+    }
+  ]
 }

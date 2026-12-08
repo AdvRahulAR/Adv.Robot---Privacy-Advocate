@@ -41,6 +41,7 @@ Writes `out/<name>_<sha12>/dashboard/index.html` (one self-contained file: no ex
 **Be careful where you host it.** The page contains findings about a named third party. Prefer private hosting or a password-protected site; an unlisted link is still reachable by anyone who has it, and a public repository or public Pages site makes it searchable. `out/` is git-ignored so generated dashboards are not committed by accident.
 
 ## 4. Review every finding by hand
+Record what you learn in the declaration's `analyst_reviews` list (`match` = start of the finding title, `note` = what the code shows, optional `severity`/`status`). The audit applies it, keeps the original rating in `findings.json`, and the dashboard shows the note. Re-run `analyze --declared` after editing.
 - `undeclared` is a heuristic match. Read the policy text again and confirm.
 - Check first-party vs third-party for each host flagged `unverified`.
 - Discard false positives and write the reasoning down.

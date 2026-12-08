@@ -113,3 +113,16 @@ def test_dashboard_builds_for_har_without_declaration(tmp_path, args):
     out, _ = run(args, tmp_path)
     assert cli.main(["dashboard", str(out), "--dest", str(tmp_path / "site")]) == 0
     assert "nothing is compared" in (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+
+
+def test_analyst_review_narrows_finding_and_keeps_original():
+    result = {"kind": "apk", "trackers": match_trackers(SIGS, ["com.appsflyer.AppsFlyerLib", "com.facebook.appevents.X"], {}, ""),
+              "permission_data": {}, "hosts": {}}
+    declared = {"declared_trackers": [], "analyst_reviews": [
+        {"match": "Facebook", "severity": "info", "note": "Only Facebook Login is used; auto event logging disabled."},
+        {"match": "AppsFlyer", "note": ""}]}  # a review without a note is ignored
+    by = {f["title"].split(" (")[0]: f for f in compare.build_findings(result, SIGS, declared)}
+    fb = by["Facebook / Meta SDK"]
+    assert fb["severity"] == "info" and fb["status"] == "reviewed" and "ANALYST REVIEW" in fb["detail"]
+    assert fb["original"]["status"] == "undeclared" and fb["original"]["severity"] == "high"
+    assert by["AppsFlyer"]["status"] == "undeclared"
