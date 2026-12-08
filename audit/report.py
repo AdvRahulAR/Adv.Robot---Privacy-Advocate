@@ -17,6 +17,15 @@ LIMITS = [
 ]
 
 
+PCAP_LIMITS = [
+    "A PCAPdroid connections export shows which servers an app contacted and when (server name, protocol, bytes, times). It does not show what was sent, so contact with a vendor is not proof that personal data was transmitted.",
+    "Server names come from the TLS server name, DNS query or HTTP host recorded by the capture. Traffic that uses encrypted DNS or hides the server name can be missing or unnamed (see rows_without_server_name).",
+    "A capture records one session on one device and OS version; behaviour can differ by version, region, account state and consent choices. Compare phases (for example before and after sign-in) and keep the screen recordings.",
+    "Findings marked `undeclared` rely on a heuristic match against the declaration you supplied. A human must confirm each against the privacy notice text and the consent flow as shown to the user.",
+    "This report is a technical analysis aid, not legal advice or a legal conclusion.",
+]
+
+
 def _sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -29,7 +38,8 @@ def _render(result, findings, sample, declared) -> str:
     L += ["## Sample", "", "| Field | Value |", "|---|---|"]
     for k in ("filename", "size_bytes", "sha256", "sha1", "md5", "file_mtime_utc"):
         L.append(f"| {k} | `{sample[k]}` |")
-    for k in ("package", "app_name", "version_name", "version_code", "min_sdk", "target_sdk", "compile_timestamp_utc", "authenticode_signed", "dotnet"):
+    for k in ("package", "app_name", "version_name", "version_code", "min_sdk", "target_sdk", "compile_timestamp_utc", "authenticode_signed", "dotnet",
+              "phase", "capture_start_utc", "capture_end_utc", "rows_used", "rows_total", "package_filter"):
         if result.get(k) is not None:
             L.append(f"| {k} | `{result[k]}` |")
     for k, v in (result.get("version_info") or {}).items():
@@ -51,7 +61,7 @@ def _render(result, findings, sample, declared) -> str:
         L.append("")
     if not findings:
         L += ["_No findings._", ""]
-    L += ["## Limitations", ""] + [f"- {x}" for x in LIMITS]
+    L += ["## Limitations", ""] + [f"- {x}" for x in (PCAP_LIMITS if result.get("kind") == "pcapdroid" else LIMITS)]
     return "\n".join(L) + "\n"
 
 

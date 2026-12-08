@@ -9,6 +9,7 @@ Technical evidence tooling for privacy-compliance work: analyse Android APKs, Wi
 python -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/python -m audit analyze samples/app.apk --declared declared.json
 .venv/bin/python -m audit har capture.har --declared declared.json
+.venv/bin/python -m audit pcapdroid capture.csv --package com.example.app --phase "P1 first launch" --declared declared.json
 .venv/bin/python -m audit verify out/<name>_<sha12>
 .venv/bin/python -m audit dashboard out/<name>_<sha12>   # static HTML dashboard
 .venv/bin/python -m pytest
@@ -19,6 +20,7 @@ See [docs/WORKFLOW.md](docs/WORKFLOW.md) for the full audit process, [templates/
 ## What it reports
 - **APK:** permissions mapped to data categories, embedded tracker/ad/analytics SDKs, hosts, manifest metadata, cleartext-traffic setting, signing certificate.
 - **Windows PE:** imported-API capabilities (hardware fingerprinting, keystroke/screen/clipboard capture, process enumeration, networking), embedded hosts and tracker domains, version info, signing status.
+- **PCAPdroid CSV:** servers contacted (SNI / DNS), connection counts, bytes and first/last seen per server, tracker matches, per-phase labels. Host-level only.
 - **HAR:** hosts contacted, tracker matches, identifier-like fields sent (advertising ID, device ID, location, email).
 - **Declared vs detected:** each finding is classified `declared`, `generic_disclosure`, `undeclared`, `unverified`, `capability` or `observed`.
 - **Dashboard:** `audit dashboard` builds a self-contained static page (summary tiles, declared-vs-detected table, charts, filterable findings). Do not publish it somewhere public if it names a third party.

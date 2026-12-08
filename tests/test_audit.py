@@ -126,3 +126,46 @@ def test_analyst_review_narrows_finding_and_keeps_original():
     assert fb["severity"] == "info" and fb["status"] == "reviewed" and "ANALYST REVIEW" in fb["detail"]
     assert fb["original"]["status"] == "undeclared" and fb["original"]["severity"] == "high"
     assert by["AppsFlyer"]["status"] == "undeclared"
+
+
+PCAP = FIX / "pcapdroid_demo.csv"
+
+
+def test_pcapdroid_parses_aggregates_and_tolerates_commas_in_app_name():
+    from audit import pcapdroid
+    r = pcapdroid.analyze_pcapdroid(str(PCAP), SIGS)
+    assert r["rows_total"] == 8 and r["rows_malformed"] == 0
+    assert r["apps_in_capture"]["com.other.browser"] == 2  # "Other, Inc. Browser" shifted the columns but was repaired
+    c = r["connections"]["launches.appsflyersdk.com"]
+    assert c["connections"] == 2 and c["dns_lookups"] == 0 and c["bytes_sent"] == 2500
+    assert c["first_seen_utc"] == "2026-12-08T07:30:03Z"  # +05:30 converted to UTC
+    d = r["connections"]["app-measurement.com"]
+    assert d["dns_lookups"] == 1 and d["connections"] == 1
+    assert r["rows_without_server_name"] == 1  # the row with an empty Info
+
+
+def test_pcapdroid_package_filter_excludes_other_apps():
+    from audit import pcapdroid
+    r = pcapdroid.analyze_pcapdroid(str(PCAP), SIGS, package="com.demo.app", phase="P1 first launch")
+    assert r["rows_used"] == 6 and "www.clarity.ms" not in r["connections"] and "tracker.unrelated.example" not in r["connections"]
+    assert r["phase"] == "P1 first launch"
+    assert not any(t["name"] == "Microsoft Clarity" for t in r["trackers"])  # belonged to the other app
+
+
+def test_pcapdroid_cli_autodetect_findings_and_dashboard(tmp_path):
+    out, findings = run(["analyze", str(PCAP), "--package", "com.demo.app", "--phase", "P1",
+                         "--declared", str(FIX / "declared_demo.json")], tmp_path)
+    titles = {f["title"].rsplit(" (", 1)[0]: f for f in findings if f["type"] == "tracker"}
+    assert titles["AppsFlyer"]["status"] == "undeclared" and "contacted by the app" in titles["AppsFlyer"]["detail"]
+    assert report.verify(str(out)) == []
+    assert cli.main(["dashboard", str(out)]) == 0
+    html = (out / "dashboard" / "index.html").read_text(encoding="utf-8")
+    assert "PCAPdroid connections" in html and "content not visible" in html
+
+
+def test_pcapdroid_rejects_other_csv(tmp_path):
+    f = tmp_path / "x.csv"
+    f.write_text("a,b,c\n1,2,3\n", encoding="utf-8")
+    from audit import pcapdroid
+    with pytest.raises(SystemExit):
+        pcapdroid.analyze_pcapdroid(str(f), SIGS)
