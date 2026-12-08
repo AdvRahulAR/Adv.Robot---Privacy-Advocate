@@ -4,8 +4,21 @@
   "policy_version": "2026-01-15",
   "policy_retrieved": "2026-12-08",
   "consent_screen_notes": "Describe what the user was shown and asked to accept at first launch, with screenshot filenames.",
-  "declared_trackers": ["Firebase Analytics", "Crashlytics"],
-  "declared_permissions": ["android.permission.CAMERA"],
-  "declared_data": ["email address", "device model"],
-  "declared_domains": ["api.example.com", "example.com"]
+  "declared_trackers": [
+    "Firebase Analytics",
+    "Crashlytics"
+  ],
+  "declared_permissions": [
+    "android.permission.CAMERA"
+  ],
+  "declared_data": [
+    "email address",
+    "device model"
+  ],
+  "declared_domains": [
+    "api.example.com",
+    "example.com"
+  ],
+  "generically_disclosed_categories": [],
+  "_help_generic": "Optional. Categories the policy mentions only generically without naming vendors, e.g. [\"payments\", \"analytics\"]. Matching trackers are then reported as generic_disclosure (low) instead of undeclared."
 }

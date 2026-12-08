@@ -77,3 +77,15 @@ def test_rejects_non_binary(tmp_path):
     f.write_bytes(b"hello world")
     with pytest.raises(SystemExit):
         cli.main(["analyze", str(f), "--out", str(tmp_path / "o")])
+
+
+def test_generic_category_disclosure_and_new_signatures():
+    classes = ["com.microsoft.clarity.Clarity", "com.rudderstack.sdk.Foo", "com.stripe.android.Bar", "com.truecaller.android.sdk.X"]
+    names = {x["name"]: x for x in match_trackers(SIGS, classes, {}, "")}
+    assert names["Microsoft Clarity"]["category"] == "session replay"
+    assert "RudderStack" in names and "Truecaller SDK" in names
+    result = {"kind": "apk", "trackers": list(names.values()), "permission_data": {}, "hosts": {}}
+    declared = {"declared_trackers": [], "generically_disclosed_categories": ["payments"]}
+    by = {f["title"].split(" (")[0]: f for f in compare.build_findings(result, SIGS, declared)}
+    assert by["Stripe"]["status"] == "generic_disclosure" and by["Stripe"]["severity"] == "low"
+    assert by["Microsoft Clarity"]["status"] == "undeclared" and by["Microsoft Clarity"]["severity"] == "high"

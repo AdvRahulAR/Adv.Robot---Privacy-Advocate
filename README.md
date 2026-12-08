@@ -19,7 +19,7 @@ See [docs/WORKFLOW.md](docs/WORKFLOW.md) for the full audit process, [templates/
 - **APK:** permissions mapped to data categories, embedded tracker/ad/analytics SDKs, hosts, manifest metadata, cleartext-traffic setting, signing certificate.
 - **Windows PE:** imported-API capabilities (hardware fingerprinting, keystroke/screen/clipboard capture, process enumeration, networking), embedded hosts and tracker domains, version info, signing status.
 - **HAR:** hosts contacted, tracker matches, identifier-like fields sent (advertising ID, device ID, location, email).
-- **Declared vs detected:** each finding is classified `declared`, `undeclared`, `unverified`, `capability` or `observed`.
+- **Declared vs detected:** each finding is classified `declared`, `generic_disclosure`, `undeclared`, `unverified`, `capability` or `observed`.
 - **Evidence integrity:** `custody.json` holds sample hashes, tool versions and output hashes; `audit verify` detects edits.
 
 ## Limits

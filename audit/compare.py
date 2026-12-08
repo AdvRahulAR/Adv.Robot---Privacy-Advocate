@@ -52,8 +52,11 @@ def build_findings(result: dict, sigs: dict, declared: dict | None) -> list[dict
 
     for t in result.get("trackers", []):
         declared_ok = have and tracker_declared(t["name"], d_trackers)
+        generic = set(d.get("generically_disclosed_categories", []))
         if have and declared_ok:
             status, sev = "declared", "info"
+        elif have and t["category"] in generic:
+            status, sev = "generic_disclosure", "low"
         elif have:
             status = "undeclared"
             sev = "high" if t["category"] in HIGH_CATEGORIES else "medium"
@@ -64,7 +67,9 @@ def build_findings(result: dict, sigs: dict, declared: dict | None) -> list[dict
         findings.append(_f(
             nid(), "tracker", sev, f"{t['name']} ({t['category']})",
             f"{t['name']} is {verb}. Typical data: {', '.join(t['data']) or 'n/a'}. "
-            + ("Not found in the declared tracker list." if status == "undeclared" else ""),
+            + ("Not found in the declared tracker list." if status == "undeclared" else "")
+            + ("Category is disclosed only generically (vendor not named); confirm the wording is sufficient." if status == "generic_disclosure" else "")
+            + (" Vendor role is unconfirmed; investigate before relying on it." if t["category"] == "needs manual review" else ""),
             t["evidence"], status))
 
     for perm, label in sorted(result.get("permission_data", {}).items()):
