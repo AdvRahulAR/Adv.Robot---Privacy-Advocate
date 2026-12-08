@@ -63,7 +63,12 @@ def build_findings(result: dict, sigs: dict, declared: dict | None) -> list[dict
         else:
             status, sev = "not_compared", "info"
         kinds = sorted({e["kind"] for e in t["evidence"]})
-        verb = "network traffic observed" if "host" in kinds and result["kind"] == "har" else "present in the binary"
+        if result["kind"] == "pcapdroid":
+            verb = "contacted by the app during the capture (a connection or DNS lookup was recorded)"
+        elif "host" in kinds and result["kind"] == "har":
+            verb = "network traffic observed"
+        else:
+            verb = "present in the binary"
         findings.append(_f(
             nid(), "tracker", sev, f"{t['name']} ({t['category']})",
             f"{t['name']} is {verb}. Typical data: {', '.join(t['data']) or 'n/a'}. "
@@ -92,11 +97,14 @@ def build_findings(result: dict, sigs: dict, declared: dict | None) -> list[dict
             continue
         traffic = result.get("traffic", {}).get(host)
         pii = traffic["pii_like_keys"] if traffic else []
+        conn = result.get("connections", {}).get(host)
+        seen = (f" Observed: {conn['connections']} connection(s), {conn['dns_lookups']} DNS lookup(s), "
+                f"first {conn['first_seen_utc']}, last {conn['last_seen_utc']}.") if conn else ""
         sev = "medium" if pii else "low"
         findings.append(_f(
             nid(), "host", sev if have else "info", f"Contacted/embedded host: {host}",
             ("Host not in declared domains; may be first-party infrastructure - confirm manually. " if have else "") +
-            (f"PII-like fields sent: {', '.join(pii)}." if pii else ""),
+            (f"PII-like fields sent: {', '.join(pii)}." if pii else "") + seen,
             [{"kind": "url", "value": u} for u in urls[:3]], "unverified" if have else "not_compared"))
 
     for label, funcs in result.get("import_signals", {}).items():

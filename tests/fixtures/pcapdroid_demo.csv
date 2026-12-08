@@ -1,0 +1,9 @@
+IPProto,SrcIP,SrcPort,DstIp,DstPort,UID,App,PackageName,Proto,Status,Info,BytesSent,BytesRcvd,PktsSent,PktsRcvd,FirstSeen,LastSeen
+17,10.215.173.1,43811,10.215.173.2,53,10123,Demo App,com.demo.app,DNS,Closed,app-measurement.com,60,120,1,1,2026-12-08T13:00:01.000+05:30,2026-12-08T13:00:01.050+05:30
+6,10.215.173.1,50000,142.250.1.1,443,10123,Demo App,com.demo.app,TLS,Closed,app-measurement.com,2100,3400,12,14,2026-12-08T13:00:02.000+05:30,2026-12-08T13:00:05.000+05:30
+6,10.215.173.1,50001,52.1.1.1,443,10123,Demo App,com.demo.app,TLS,Closed,launches.appsflyersdk.com,1800,900,9,8,2026-12-08T13:00:03.000+05:30,2026-12-08T13:00:04.000+05:30
+6,10.215.173.1,50002,52.1.1.1,443,10123,Demo App,com.demo.app,TLS,Closed,launches.appsflyersdk.com,700,600,5,5,2026-12-08T13:02:10.000+05:30,2026-12-08T13:02:11.000+05:30
+6,10.215.173.1,50003,20.1.1.1,443,10123,Demo App,com.demo.app,TLS,Closed,api.demo-backend.example.org,5000,12000,30,40,2026-12-08T13:00:06.000+05:30,2026-12-08T13:00:30.000+05:30
+6,10.215.173.1,50004,20.1.1.2,443,10123,Demo App,com.demo.app,TLS,Closed,,300,300,3,3,2026-12-08T13:00:07.000+05:30,2026-12-08T13:00:08.000+05:30
+17,10.215.173.1,43999,10.215.173.2,53,10555,Other, Inc. Browser,com.other.browser,DNS,Closed,tracker.unrelated.example,60,120,1,1,2026-12-08T13:00:09.000+05:30,2026-12-08T13:00:09.050+05:30
+6,10.215.173.1,50005,9.9.9.9,443,10555,Other Browser,com.other.browser,TLS,Closed,www.clarity.ms,900,900,6,6,2026-12-08T13:00:10.000+05:30,2026-12-08T13:00:11.000+05:30

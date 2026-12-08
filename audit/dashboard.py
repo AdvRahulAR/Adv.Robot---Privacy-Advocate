@@ -82,6 +82,12 @@ def _sample_rows(a: dict, sample: dict) -> list[list]:
                 [".NET", a.get("dotnet")], ["Imported DLLs", len(a.get("imported_dlls", []))], ["Distinct hosts in strings", len(a.get("hosts", {}))]]
     if kind == "har":
         return [["Capture entries", a.get("entry_count")], ["Distinct hosts contacted", len(a.get("hosts", {}))]]
+    if kind == "pcapdroid":
+        conns = a.get("connections", {})
+        return [["Capture type", "PCAPdroid connections (host-level, content not visible)"], ["Phase", a.get("phase") or "n/a"],
+                ["Capture window (UTC)", f"{a.get('capture_start_utc')} to {a.get('capture_end_utc')}"],
+                ["Rows used / total", f"{a.get('rows_used')} / {a.get('rows_total')}"], ["Distinct servers named", len(conns)],
+                ["Bytes sent / received", f"{sum(c['bytes_sent'] for c in conns.values()):,} / {sum(c['bytes_received'] for c in conns.values()):,}"]]
     return [["File", sample.get("filename")]]
 
 

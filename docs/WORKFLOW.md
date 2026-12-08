@@ -30,6 +30,12 @@ Static findings show capability. To show data actually left the device:
 2. Export a HAR (for example `mitmdump --set hardump=capture.har`).
 3. `python -m audit har capture.har --declared declared.json --out out`
 
+**No root? Use PCAPdroid (host-level).** PCAPdroid (open source, Android) records which servers an app contacts without decrypting anything. Set the target app, capture one phase, then in the Connections tab use the menu to download the CSV, and run:
+```bash
+python -m audit pcapdroid p1_first_launch.csv --package com.example.app --phase "P1 first launch, before sign-in" --declared declared.json --out out
+```
+`analyze` also detects a PCAPdroid CSV automatically. The report lists each named server with connection counts, DNS lookups, bytes and first/last seen, and matches trackers by domain. It cannot show what was sent; use a HAR from mitmproxy for that. Only the CSV export is read today; PCAP files are not.
+
 Compare the three runs: traffic to undeclared third parties before consent, or after the user declined, is the strongest class of finding. Keep the raw capture; the report only summarises it.
 
 ## 3b. Dashboard (optional)
