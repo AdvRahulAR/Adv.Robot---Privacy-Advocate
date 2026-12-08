@@ -32,6 +32,14 @@ Static findings show capability. To show data actually left the device:
 
 Compare the three runs: traffic to undeclared third parties before consent, or after the user declined, is the strongest class of finding. Keep the raw capture; the report only summarises it.
 
+## 3b. Dashboard (optional)
+```bash
+python -m audit dashboard out/<name>_<sha12>
+```
+Writes `out/<name>_<sha12>/dashboard/index.html` (one self-contained file: no external scripts, fonts or trackers) and a `netlify.toml` with noindex and strict CSP headers. It reads the declaration saved beside the findings, so re-run `analyze --declared` first.
+
+**Be careful where you host it.** The page contains findings about a named third party. Prefer private hosting or a password-protected site; an unlisted link is still reachable by anyone who has it, and a public repository or public Pages site makes it searchable. `out/` is git-ignored so generated dashboards are not committed by accident.
+
 ## 4. Review every finding by hand
 - `undeclared` is a heuristic match. Read the policy text again and confirm.
 - Check first-party vs third-party for each host flagged `unverified`.
