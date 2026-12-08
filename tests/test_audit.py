@@ -101,7 +101,7 @@ def test_dashboard_is_generic_self_contained_and_escaped(tmp_path):
     assert cli.main(["dashboard", str(out)]) == 0
     html = (out / "dashboard" / "index.html").read_text(encoding="utf-8")
     assert "DemoApp" in html and "__DATA__" not in html and "__TITLE__" not in html
-    assert "Astrotalk" not in html  # no case data baked into the template
+    assert "com.demo.app" in html  # content comes from the audit output, not the template
     assert "<script src" not in html and "http://" not in html.split('<script id="data"')[0]  # no external loads
     assert "noindex" in html
     toml = (out / "dashboard" / "netlify.toml").read_text(encoding="utf-8")
