@@ -27,13 +27,13 @@ h1{font-size:24px;margin:18px 0 2px;letter-spacing:-.2px}
 h2{font-size:17px;margin:34px 0 4px}
 .sub{color:var(--text-secondary);margin:0 0 14px;font-size:13.5px}
 .grid{display:grid;gap:12px}
-.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
 .card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
 .kpi .n{font-size:34px;font-weight:650;line-height:1.1}
 .kpi .l{font-size:13px;color:var(--text-secondary)}
 .kpi .tag{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:600;margin-top:6px}
 .tag.critical{color:var(--critical-ink)}.tag.serious{color:var(--serious-ink)}.tag.warning{color:var(--warning-ink)}.tag.good{color:var(--good-ink)}.tag.neutral{color:var(--text-secondary)}
-.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:13.5px}
 dt{color:var(--text-secondary)}dd{margin:0;word-break:break-all}
 code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -48,6 +48,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--text-
 .track{height:14px;background:transparent;position:relative}
 .bar{height:14px;border-radius:0 4px 4px 0;min-width:2px}
 .barrow .v{font-weight:600;text-align:right}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;cursor:pointer}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;align-items:center}
 select,input[type=search]{font:inherit;font-size:13.5px;padding:6px 9px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1);color:var(--text-primary)}
 input[type=search]{min-width:220px}
@@ -58,6 +59,40 @@ input[type=search]{min-width:220px}
 details summary{cursor:pointer;font-weight:600;margin:10px 0}
 footer{margin-top:36px;font-size:12.5px;color:var(--text-secondary)}
 @media print{.filters{display:none}.tbl{max-height:none}}
+/* Phones and small tablets: stack tables into cards, no sideways scrolling */
+@media (max-width:640px){
+  body{font-size:14px}
+  .wrap{padding:14px 14px 48px}
+  .banner{font-size:12px;padding:9px 11px}
+  h1{font-size:20px;line-height:1.25;margin-top:14px}
+  h2{font-size:16px;margin-top:28px}
+  .sub{font-size:12.5px}
+  .kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .card{padding:12px;border-radius:10px}
+  .kpi .n{font-size:26px}
+  .kpi .l{font-size:12px}
+  .kpi .tag{font-size:11px;gap:4px}
+  .barrow{grid-template-columns:minmax(80px,34%) 1fr 30px;gap:8px;font-size:12.5px}
+  dl{grid-template-columns:1fr;gap:0 0}
+  dt{margin-top:8px;font-size:12px}
+  dd{font-size:13px}
+  .tbl{max-height:none;overflow:visible;border:0;border-radius:0}
+  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+  table.stack thead{display:none}
+  table.stack tr{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--surface-1)}
+  table.stack td{border:0;padding:3px 0;overflow-wrap:anywhere}
+  table.stack td b,.cmp td{overflow-wrap:anywhere}
+  table.stack td[data-label]::before{content:attr(data-label);display:block;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--text-secondary);margin-bottom:2px}
+  table.stack td.tight{display:inline-block;width:auto;margin:0 6px 4px 0;vertical-align:middle}
+  .cmp td:first-child,.cmp td:last-child{width:100%}
+  .filters{gap:8px}
+  .filters label{flex:1 1 30%;display:flex;flex-direction:column;gap:3px;font-size:12px;min-width:90px}
+  .filters select{width:100%}
+  .filters label.chk{flex:1 1 100%;flex-direction:row;align-items:center;gap:8px;font-size:13px}
+  input[type=search]{min-width:0;flex:1 1 100%;width:100%}
+  .ev{word-break:break-word}
+  #tip{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -71,7 +106,7 @@ footer{margin-top:36px;font-size:12.5px;color:var(--text-secondary)}
 
   <h2>Declared vs detected</h2>
   <p class="sub"><span id="cmpnote"></span></p>
-  <div class="tbl"><table class="cmp" id="cmp"><thead><tr><th>What was declared</th><th>What the APK contains</th><th>Assessment</th></tr></thead><tbody></tbody></table></div>
+  <div class="tbl"><table class="cmp stack" id="cmp"><thead><tr><th>What was declared</th><th>What the APK contains</th><th>Assessment</th></tr></thead><tbody></tbody></table></div>
 
   <h2>Findings overview</h2>
   <div class="grid two">
@@ -85,9 +120,10 @@ footer{margin-top:36px;font-size:12.5px;color:var(--text-secondary)}
     <label>Severity <select id="f-sev"><option value="">All</option></select></label>
     <label>Status <select id="f-status"><option value="">All</option></select></label>
     <input id="f-q" type="search" placeholder="Search findings or evidence" aria-label="Search findings">
+    <label class="chk"><input type="checkbox" id="f-hosts"> <span id="f-hosts-l">Show unverified hosts</span></label>
     <span class="muted" id="f-count"></span>
   </div>
-  <div class="tbl"><table id="ft"><thead><tr><th>ID</th><th>Severity</th><th>Status</th><th>Finding</th></tr></thead><tbody></tbody></table></div>
+  <div class="tbl"><table id="ft" class="stack"><thead><tr><th>ID</th><th>Severity</th><th>Status</th><th>Finding</th></tr></thead><tbody></tbody></table></div>
 
   <h2>Sample and evidence integrity</h2>
   <div class="grid two">
@@ -139,7 +175,7 @@ const k = [
 $('#kpis').innerHTML = k.map(([n,l,tone,t])=>`<div class="card kpi"><div class="n">${n}</div><div class="l">${l}</div><div class="tag ${tone}">${ICON[tone]}${t}</div></div>`).join('');
 
 // Comparison
-$('#cmp tbody').innerHTML = D.comparison.map(r=>`<tr><td>${esc(r.said)}</td><td>${esc(r.found)}</td><td>${pill(r.tone,r.label)}</td></tr>`).join('');
+$('#cmp tbody').innerHTML = D.comparison.map(r=>`<tr><td data-label="What was declared">${esc(r.said)}</td><td data-label="What the app contains">${esc(r.found)}</td><td data-label="Assessment">${pill(r.tone,r.label)}</td></tr>`).join('');
 
 // Charts (single scale, thin bars, direct value labels, hover tooltips)
 const tip = $('#tip');
@@ -166,12 +202,14 @@ sevs.forEach(t=>$('#f-sev').insertAdjacentHTML('beforeend',`<option value="${t}"
 stats.forEach(t=>$('#f-status').insertAdjacentHTML('beforeend',`<option value="${t}">${(STATUS[t]||[0,t])[1]}</option>`));
 function render(){
   const ty=$('#f-type').value, sv=$('#f-sev').value, st=$('#f-status').value, q=$('#f-q').value.toLowerCase();
-  const rows=F.filter(f=>(!ty||f.type===ty)&&(!sv||f.severity===sv)&&(!st||f.status===st)&&(!q||(f.title+' '+f.detail+' '+f.evidence.join(' ')).toLowerCase().includes(q)));
+  const showHosts=$('#f-hosts').checked||ty==='host'||q.length>0;
+  const rows=F.filter(f=>(showHosts||f.type!=='host')&&(!ty||f.type===ty)&&(!sv||f.severity===sv)&&(!st||f.status===st)&&(!q||(f.title+' '+f.detail+' '+f.evidence.join(' ')).toLowerCase().includes(q)));
   $('#f-count').textContent=`${rows.length} of ${F.length}`;
   $('#ft tbody').innerHTML=rows.map(f=>{const s=STATUS[f.status]||['neutral',f.status];
-    return `<tr><td><code>${f.id}</code></td><td>${pill(SEV[f.severity].tone,SEV[f.severity].label)}</td><td>${pill(s[0],s[1])}</td><td><b>${esc(f.title)}</b><div class="muted">${esc(f.detail)}</div><div class="ev">${f.evidence.map(esc).join(' · ')}</div></td></tr>`}).join('');
+    return `<tr><td class="tight"><code>${f.id}</code></td><td class="tight">${pill(SEV[f.severity].tone,SEV[f.severity].label)}</td><td class="tight">${pill(s[0],s[1])}</td><td><b>${esc(f.title)}</b><div class="muted">${esc(f.detail)}</div><div class="ev">${f.evidence.map(esc).join(' · ')}</div></td></tr>`}).join('');
 }
-['f-type','f-sev','f-status'].forEach(i=>$('#'+i).addEventListener('change',render));$('#f-q').addEventListener('input',render);render();
+['f-type','f-sev','f-status','f-hosts'].forEach(i=>$('#'+i).addEventListener('change',render));
+$('#f-hosts-l').textContent=`Show the ${F.filter(f=>f.type==='host').length} unverified hosts`;$('#f-q').addEventListener('input',render);render();
 
 // Sample + integrity
 $('#sample').innerHTML=D.sample_rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
